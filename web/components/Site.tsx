@@ -1,12 +1,10 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
 import type { ObjectEntry } from '@/types/object';
 import FrameViewer from '@/components/FrameViewer/FrameViewer';
+import StudioLight from './StudioLight';
 import objectComparisons from '@/data/object-comparisons.json';
-const heroSequence={hidden:{},visible:{transition:{staggerChildren:.14,delayChildren:.12}}};
-const heroRise={hidden:{opacity:0,y:26,filter:"blur(8px)"},visible:{opacity:1,y:0,filter:"blur(0px)",transition:{duration:.72,ease:[.22,1,.36,1] as const}}};
 const copy={en:{explore:'Explore the extraordinary',hero:'The world,',line:'in every dimension.',sub:'Spin it. Study it. Discover the details that make everything fascinating.',objects:'objects to explore',browse:'Browse all objects',trending:'THE WORLD IS YOURS TO SPIN',featured:'FEATURED OBJECT',categories:'Pick your universe',cars:'Cars & bikes',machines:'Machines',landmarks:'Landmarks',nature:'Nature',aircraft:'Aircraft',spacecraft:'Spacecraft',popular:'Trending now',view:'EXPLORE OBJECT',search:'Search objects, facts, tags…',sample:'SAMPLE DATA',facts:'Fun facts',specs:'Specs',connections:'Celebrity connections',overview:'Overview',all:'All objects',back:'Back to all objects',source:'source',soon:'3D coming soon',language:'हिंदी'},hi:{explore:'असाधारण दुनिया को खोजें',hero:'दुनिया,',line:'हर आयाम में।',sub:'घुमाएं। जानें। उन बारीकियों को खोजें जो हर चीज़ को दिलचस्प बनाती हैं।',objects:'ऑब्जेक्ट खोजें',browse:'सभी ऑब्जेक्ट देखें',trending:'दुनिया आपकी उंगलियों पर',featured:'चर्चित ऑब्जेक्ट',categories:'अपनी दुनिया चुनें',cars:'कार और बाइक',machines:'मशीनें',landmarks:'स्थल',nature:'प्रकृति',aircraft:'विमान',spacecraft:'अंतरिक्ष यान',popular:'अभी लोकप्रिय',view:'ऑब्जेक्ट देखें',search:'ऑब्जेक्ट, तथ्य, टैग खोजें…',sample:'नमूना डेटा',facts:'रोचक तथ्य',specs:'विशेषताएं',connections:'सेलिब्रिटी संबंध',overview:'अवलोकन',all:'सभी ऑब्जेक्ट',back:'सभी ऑब्जेक्ट पर लौटें',source:'स्रोत',soon:'3D जल्द आ रहा है',language:'English'}};
 export function useLanguage(){const [lang,setLang]=useState<'en'|'hi'>('en');useEffect(()=>{const sync=(event:Event)=>{const next=(event as CustomEvent<'en'|'hi'>).detail;if(next==='en'||next==='hi')setLang(next)};const stored=localStorage.getItem('3da-lang');if(stored==='hi')setLang('hi');window.addEventListener('3da-language-change',sync);return()=>window.removeEventListener('3da-language-change',sync)},[]);useEffect(()=>{document.documentElement.lang=lang},[lang]);const toggle=()=>{const next=lang==='en'?'hi':'en';localStorage.setItem('3da-lang',next);setLang(next);window.dispatchEvent(new CustomEvent('3da-language-change',{detail:next}))};return {lang,t:copy[lang],toggle};}
 let remoteObjectsRequest:{base:string;promise:Promise<ObjectEntry[]>}|null=null;
@@ -18,18 +16,18 @@ export function Header({objects=[]}:{objects?:ObjectEntry[]}) {
   const searchButton=useRef<HTMLButtonElement>(null);
   useEffect(()=>{
     const key=(e:KeyboardEvent)=>{
-      if(e.key==='Escape'){setOpen(false);setQuery('');setMobileNavOpen(false);searchButton.current?.focus();return}
+      if(e.key==='Escape'&&(open||mobileNavOpen)){setOpen(false);setQuery('');setMobileNavOpen(false);if(open)searchButton.current?.focus();return}
       if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setMobileNavOpen(false);setOpen(v=>!v)}
     };
     window.addEventListener('keydown',key);
     return()=>window.removeEventListener('keydown',key)
-  },[]);
+  },[open,mobileNavOpen]);
   const normalizedQuery=query.trim().toLowerCase();
   const results=useMemo(()=>normalizedQuery?remoteObjects.filter(o=>!o.sample&&`${o.name.en} ${o.name.hi} ${o.tagline.en} ${o.tagline.hi} ${o.summary.en} ${o.summary.hi} ${o.tags.join(' ')} ${o.specs.map(s=>`${s.label.en} ${s.label.hi} ${s.value} ${s.unit}`).join(' ')} ${o.funFacts.map(f=>`${f.text.en} ${f.text.hi}`).join(' ')}`.toLowerCase().includes(normalizedQuery)):[],[normalizedQuery,remoteObjects]);
   const closeMobileNav=()=>setMobileNavOpen(false);
   return <>
     <header className="topbar">
-      <Link href="/" className="brand" onClick={closeMobileNav}><img className="brand-mark" src="/any3d-mark.svg" alt=""/><span>ANYTHING<span className="brand-dot">.</span></span></Link>
+      <Link href="/" className="brand" onClick={closeMobileNav}><img className="brand-mark" src="/any3d-mark.svg" alt=""/><span>ANY3D</span></Link>
       <nav id="main-navigation" className={mobileNavOpen?'mobile-nav-open':''} aria-label="Main navigation">
         <Link href="/objects" onClick={closeMobileNav}>{t.all}</Link>
         <a href="/#universes" onClick={closeMobileNav}>{t.categories}</a>
@@ -44,49 +42,70 @@ export function Header({objects=[]}:{objects?:ObjectEntry[]}) {
     {open&&<div className="search-overlay" onClick={()=>{setOpen(false);searchButton.current?.focus()}}><div className="search-box" role="dialog" aria-modal="true" aria-label={t.search} onClick={e=>e.stopPropagation()}><input autoFocus value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search} aria-label={t.search}/><button aria-label="Close search" onClick={()=>{setOpen(false);setQuery('');searchButton.current?.focus()}}>ESC</button>{query&&<div className="search-results" aria-live="polite">{results.map(o=><Link href={`/objects/${o.slug}`} key={o.slug} onClick={()=>setOpen(false)}><span>{o.name[lang]}</span><small>{o.category}</small></Link>)}{!results.length&&<p>No matching objects. Try a category, model, or feature.</p>}</div>}</div></div>}
   </>;
 }
-export function CursorGlow(){
-  useEffect(()=>{
-    const root=document.documentElement;
-    if(!window.matchMedia('(hover: hover) and (pointer: fine)').matches)return;
-    let frame=0,x=0,y=0;
-    const move=(event:PointerEvent)=>{
-      if(event.pointerType==='touch')return;
-      x=event.clientX;y=event.clientY;
-      if(frame)return;
-      frame=window.requestAnimationFrame(()=>{
-        frame=0;
-        root.style.setProperty('--cursor-x',`${x}px`);
-        root.style.setProperty('--cursor-y',`${y}px`);
-        root.dataset.cursorActive='true';
-      });
-    };
-    const leave=(event:PointerEvent)=>{if(!event.relatedTarget)root.dataset.cursorActive='false'};
-    const hide=()=>{root.dataset.cursorActive='false';delete root.dataset.cursorPressed};
-    const down=()=>{root.dataset.cursorPressed='true'};
-    const up=()=>{delete root.dataset.cursorPressed};
-    window.addEventListener('pointermove',move,{passive:true});
-    window.addEventListener('pointerout',leave,{passive:true});
-    window.addEventListener('pointerdown',down,{passive:true});
-    window.addEventListener('pointerup',up,{passive:true});
-    window.addEventListener('blur',hide);
-    return()=>{
-      if(frame)window.cancelAnimationFrame(frame);
-      window.removeEventListener('pointermove',move);
-      window.removeEventListener('pointerout',leave);
-      window.removeEventListener('pointerdown',down);
-      window.removeEventListener('pointerup',up);
-      window.removeEventListener('blur',hide);
-      delete root.dataset.cursorActive;
-      delete root.dataset.cursorPressed;
-      root.style.removeProperty('--cursor-x');
-      root.style.removeProperty('--cursor-y');
-    };
-  },[]);
-  return <div className="cursor-aura" aria-hidden="true"/>;
-}
 function cardBadge(item:ObjectEntry){const rarity=typeof item.rarity==='string'?item.rarity.trim():'';if(rarity&&rarity.length<=28)return rarity;const spec=item.specs[0];return spec?`${spec.value}${spec.unit?` ${spec.unit}`:''}`:'Explore in 360°';}
-export function ObjectCard({item}:{item:ObjectEntry}){const {lang,t}=useLanguage();const reduceMotion=useReducedMotion();return <motion.div initial={reduceMotion?false:{opacity:0,y:12}} whileInView={reduceMotion?undefined:{opacity:1,y:0}} viewport={{once:true,amount:.15}} whileHover={reduceMotion?undefined:{y:-4}} transition={reduceMotion?{duration:0}:{duration:.32,ease:[.22,1,.36,1]}}><Link href={`/objects/${item.slug}`} className={`object-card category-${item.category} ${item.hasFramePack?"object-card-framepack":""} ${item.slug==="toyota-gr-supra-a90"?"object-card-truecolor":""}`}><div className="card-art"><div className="card-orb"/><img src={`/objects/${item.slug}/poster.webp`} alt={item.name[lang]} onError={e=>{e.currentTarget.style.display='none'}}/><span className="card-category">{item.category==='spacecraft'?t.spacecraft:item.category.replace('-',' & ')}</span><span className="card-arrow" aria-hidden="true">↗</span></div><div className="card-copy"><div><h3>{item.name[lang]}</h3><p>{item.tagline[lang]}</p></div><span className="rarity" title={typeof item.rarity==='string'?item.rarity:undefined}>✦ {cardBadge(item)}</span></div></Link></motion.div>}
-export function Home({objects}:{objects:ObjectEntry[]}){const {lang,t}=useLanguage();const reduceMotion=useReducedMotion();const liveObjects=useRemoteObjects(objects).filter(item=>!item.sample);return <><motion.section className="hero" initial={reduceMotion?false:"hidden"} animate={reduceMotion?undefined:"visible"} variants={reduceMotion?undefined:heroSequence}><motion.div className="hero-glow" initial={reduceMotion?false:{opacity:0,scale:.8}} animate={reduceMotion?undefined:{opacity:1,scale:1}} transition={reduceMotion?{duration:0}:{duration:1.2,ease:"easeOut"}}/><motion.div className="hero-copy" variants={reduceMotion?undefined:heroRise}><span className="eyebrow"><i/> {t.explore}</span><h1>{t.hero}<br/><em>{t.line}</em></h1><p>{t.sub}</p><div className="hero-actions"><Link className="button-primary" href="/objects">{t.objects}<span>↗</span></Link><span className="hero-count"><b>{liveObjects.length.toString().padStart(2,'0')}</b> / OBJECTS LIVE</span></div><div className="hero-stats"><div><strong>360°</strong><span>INTERACTIVE VIEWS</span></div><div><strong>∞</strong><span>THINGS TO DISCOVER</span></div><div><strong>02</strong><span>LANGUAGES</span></div></div></motion.div><motion.div className="hero-visual" variants={reduceMotion?undefined:heroRise}><div className="hero-orbit orbit-a"/><div className="hero-orbit orbit-b"/><div className="hero-object"><FrameViewer slug="porsche-992-gt3r" autoRotate showGuidedTour={false}/></div><div className="hero-object-label"><span>{t.featured}</span><b>{lang==='en'?'PORSCHE 911 GT3 R':'पोर्श 911 जीटी3 आर'}</b><small>144 FRAMES&nbsp;&nbsp; · &nbsp;&nbsp;360° VIEW</small></div><div className="float-note note-one"><svg className="rotate-prompt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.7 9A7 7 0 0 1 18 6.5L20 8M4 16l2 1.5A7 7 0 0 0 18.3 15"/></svg><span>ROTATE TO EXPLORE</span></div><div className="float-note note-two">01 / OBJECT</div></motion.div><motion.span className="hero-index" initial={reduceMotion?false:{opacity:0}} animate={reduceMotion?undefined:{opacity:1}} transition={reduceMotion?{duration:0}:{delay:.9,duration:.7}}>EST. 2025&nbsp; · &nbsp;CURIOUS BY DESIGN</motion.span></motion.section><section id="universes" className="section-wrap"><div className="section-heading"><div><span className="eyebrow">01 — {t.trending}</span><h2>{t.categories}<span className="pink-dot">.</span></h2></div><Link href="/objects" className="text-link">{t.browse} ↗</Link></div><div className="category-row">{[['cars-bikes','01',t.cars,'#ff624d','↗'],['machines','02',t.machines,'#f3c543','⌁'],['nature','03',t.nature,'#61c994','✿'],['aircraft','04',t.aircraft,'#79a7dc','✈']].map(([slug,n,name,color,icon])=><Link href={`/objects?category=${slug}`} className="category-tile" key={slug} style={{'--tile':color} as React.CSSProperties}><span>{n} / CATEGORY</span><b>{name}</b><i>{icon}</i></Link>)}</div></section><section className="section-wrap objects-section"><div className="section-heading"><div><span className="eyebrow">02 — {t.popular}</span><h2>{t.explore}<span className="pink-dot">.</span></h2></div><Link href="/objects" className="text-link">VIEW ALL ↗</Link></div><div className="object-grid">{liveObjects.map(item=><ObjectCard item={item} key={item.slug}/>)}</div></section><footer className="footer"><Link href="/" className="brand"><img className="brand-mark" src="/any3d-mark.svg" alt=""/><span>ANYTHING<span className="brand-dot">.</span></span></Link><span>MADE FOR THE CURIOUS&nbsp; ✳ &nbsp;2026</span><Link href="/objects">EXPLORE ALL OBJECTS ↗</Link></footer></>}
+export function ObjectCard({item}:{item:ObjectEntry}){const {lang,t}=useLanguage();return <Link href={`/objects/${item.slug}`} className={`object-card category-${item.category} ${item.hasFramePack?"object-card-framepack":""} ${item.slug==="toyota-gr-supra-a90"?"object-card-truecolor":""}`}><div className="card-art"><div className="card-orb"/><img loading="lazy" decoding="async" src={`/objects/${item.slug}/poster.webp`} alt={item.name[lang]} onError={e=>{e.currentTarget.style.display='none'}}/><span className="card-category">{item.category==='spacecraft'?t.spacecraft:item.category.replace('-',' & ')}</span><span className="card-arrow" aria-hidden="true">↗</span></div><div className="card-copy"><div><h3>{item.name[lang]}</h3><p>{item.tagline[lang]}</p></div><span className="rarity" title={typeof item.rarity==='string'?item.rarity:undefined}>✦ {cardBadge(item)}</span></div></Link>}
+export function Home({ objects }: { objects: ObjectEntry[] }) {
+  const { lang, t } = useLanguage();
+  const liveObjects = useRemoteObjects(objects).filter(item => !item.sample);
+  const featured = liveObjects.find(item => item.slug === 'porsche-992-gt3r');
+  const categories = [
+    ['cars-bikes', t.cars, 'porsche-992-gt3r'],
+    ['aircraft', t.aircraft, 'sa342m-gazelle'],
+    ['spacecraft', t.spacecraft, 'james-webb-space-telescope'],
+    ['machines', t.machines, 'excavator'],
+    ['landmarks', t.landmarks, 'janaki-mandir'],
+    ['nature', t.nature, 'mount-everest'],
+  ];
+
+  return <>
+    <main>
+      <section className="studio-hero">
+        <StudioLight />
+        <div className="studio-inner">
+          <div className="studio-copy">
+            <span className="eyebrow studio-kicker"><i />{lang === 'en' ? 'The interactive 360° collection' : 'इंटरैक्टिव 360° संग्रह'}</span>
+            <h1>{lang === 'en' ? 'See every' : 'हर कोण से'}<br /><em>{lang === 'en' ? 'angle.' : 'देखें।'}</em></h1>
+            <p>{t.sub}</p>
+            <div className="studio-actions">
+              <Link className="button-primary" href="/objects">{t.browse}</Link>
+              <Link className="studio-secondary" href="/compare">{lang === 'en' ? 'Compare objects' : 'वस्तुओं की तुलना करें'}</Link>
+            </div>
+          </div>
+          <figure className="studio-feature">
+            <div className="studio-feature-top"><span>{t.featured}</span><span>360°</span></div>
+            <div className="studio-view">
+              <FrameViewer slug="porsche-992-gt3r" title={featured?.name[lang]} showIntro={false} showGuidedTour={false} autoRotate />
+            </div>
+            <figcaption>
+              <div><Link href="/objects/porsche-992-gt3r">{featured?.name[lang] ?? 'Porsche 911 GT3 R'}</Link>
+              <small>{lang === 'en' ? 'Drag or use arrow keys to rotate' : 'घुमाने के लिए खींचें या ऐरो कुंजियाँ दबाएँ'}</small></div>
+              <Link className="studio-feature-link" href="/objects/porsche-992-gt3r">{lang === 'en' ? 'View details' : 'विवरण देखें'}</Link>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <section id="universes" className="section-wrap studio-categories">
+        <div className="section-heading"><h2>{t.categories}</h2><Link href="/objects" className="text-link">{t.browse}</Link></div>
+        <div className="studio-category-grid">
+          {categories.map(([slug, name, poster]) => (
+            <Link href={`/objects?category=${slug}`} className="studio-category" key={slug}>
+              <img src={`/objects/${poster}/poster.webp`} loading="lazy" decoding="async" alt="" />
+              <strong>{name}</strong>
+            </Link>
+          ))}
+        </div>
+      </section>
+      <section className="section-wrap objects-section studio-collection">
+        <div className="section-heading"><h2>{t.all}</h2><span className="listing-total">{liveObjects.length} {lang === 'en' ? 'objects' : 'वस्तुएँ'}</span></div>
+        <div className="object-grid">{liveObjects.map(item => <ObjectCard item={item} key={item.slug} />)}</div>
+      </section>
+    </main>
+    <footer className="footer">
+      <Link href="/" className="brand"><img className="brand-mark" src="/any3d-mark.svg" alt="" /><span>ANY3D</span></Link>
+      <Link href="/objects">{t.browse}</Link>
+    </footer>
+  </>;
+}
 function detailHighlights(item:ObjectEntry,lang:'en'|'hi'){
   const seen=new Set<string>();
   return item.specs.flatMap(spec=>{

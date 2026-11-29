@@ -8,7 +8,7 @@ import { SoundToggle } from '../sound/SoundToggle';
 import { CinematicIntro } from '../intro/CinematicIntro';
 import { computeFrameProgressFromIndices } from '../intro/frameProgress';
 
-type Props = { slug: string; title?: string; tagline?: string; mode?: 'drag' | 'scroll'; autoRotate?: boolean; showGuidedTour?: boolean; tourPromptTarget?: HTMLElement | null };
+type Props = { showIntro?: boolean; syncedAngle?: number; onRotate?: (angle: number) => void; slug: string; title?: string; tagline?: string; mode?: 'drag' | 'scroll'; autoRotate?: boolean; showGuidedTour?: boolean; tourPromptTarget?: HTMLElement | null };
 type Hotspot = { id: string; name: string; group?: string; frame?: number; x: number; y: number; color?: string; details?: string; source?: string };
 type ExplodeHotspot = { id: string; name: string; group?: string; category?: string; color?: string; points: ([number, number] | null)[] };
 type Sequence = { count: number; pattern: string; loop?: boolean; startFrame?: number };
@@ -102,7 +102,7 @@ const asGalleryPhoto = (photo: HotspotPhoto): GalleryPhoto => ({
   url: photo.url, title: photo.caption, author: photo.credit, license: 'Photo credit', licenseUrl: photo.sourceUrl, sourceUrl: photo.sourceUrl,
 });
 
-export default function FrameViewer({ slug, title, tagline, mode = 'drag', autoRotate = false, showGuidedTour = true, tourPromptTarget = null }: Props) {
+export default function FrameViewer({ slug, title, tagline, mode = 'drag', autoRotate = false, showGuidedTour = true, tourPromptTarget = null, showIntro = true, syncedAngle, onRotate }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const campCardRef = useRef<HTMLElement>(null);
@@ -114,7 +114,7 @@ export default function FrameViewer({ slug, title, tagline, mode = 'drag', autoR
   const zoomFactor = useRef(1);
   const panPosition = useRef({ x: 0, y: 0 });
   const drag = useRef<{ x: number; y: number } | null>(null);
-  const autoRotateDisabled = useRef(false);
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
   const tourDetailZoom = useRef(false);
   const [manifest, setManifest] = useState<Manifest | null>(null);
   const [progress, setProgress] = useState(0);
@@ -177,7 +177,7 @@ export default function FrameViewer({ slug, title, tagline, mode = 'drag', autoR
   const draw = useCallback(() => {
     const c = canvas.current, ctx = c?.getContext('2d');
     if (!c || !ctx) return;
-    const dpr = window.devicePixelRatio || 1, r = c.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.75), r = c.getBoundingClientRect();
     if (!r.width || !r.height) return;
     if (c.width !== Math.round(r.width * dpr) || c.height !== Math.round(r.height * dpr)) {
       c.width = Math.round(r.width * dpr);
@@ -186,9 +186,12 @@ export default function FrameViewer({ slug, title, tagline, mode = 'drag', autoR
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const current = images.current[humanScale ? 0 : frameIndex(position.current, count)];
     const img = current?.complete && current.naturalWidth ? current : lastDrawnImage.current;
+    if (!img?.complete || !img.naturalWidth) {
+      ctx.clearRect(0, 0, r.width, r.height);
+      return;
+    }
     ctx.fillStyle = manifest?.background || '#10101b';
     ctx.fillRect(0, 0, r.width, r.height);
-    if (!img?.complete || !img.naturalWidth) return;
     if (img === current) lastDrawnImage.current = img;
     const scale = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight) * zoomFactor.current;
     const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
@@ -206,13 +209,12 @@ export default function FrameViewer({ slug, title, tagline, mode = 'drag', autoR
   }, []);
 
   useEffect(() => {
-    autoRotateDisabled.current = false;
-    setAutoRotateEnabled(autoRotate);
+
+    setAutoRotateEnabled(autoRotate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }, [autoRotate, slug]);
 
   const stopAutoRotate = () => {
-    if (!autoRotate || autoRotateDisabled.current) return;
-    autoRotateDisabled.current = true;
+
     setAutoRotateEnabled(false);
   };
 
@@ -548,15 +550,14 @@ export default function FrameViewer({ slug, title, tagline, mode = 'drag', autoR
   };
 
   useEffect(() => {
-    if (!autoRotate || !autoRotateEnabled || !ready || !allFramesLoaded || !inView || exploded || humanScale || mode !== 'drag') return;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion) return;
+    if (!autoRotateEnabled || !ready || !allFramesLoaded || !inView || exploded || humanScale || mode !== 'drag' || syncedAngle !== undefined) return;
+
     let raf = 0;
     let previousTime = 0;
     let remainder = 0;
     let lastFrame = frameIndex(position.current, count);
     const step = (now: number) => {
-      if (previousTime) remainder += now - previousTime;
+      if (previousTime) remainder += Math.min(now - previousTime, 90);
       previousTime = now;
       const advance = Math.floor(remainder / 45);
       if (advance > 0) {
@@ -574,7 +575,7 @@ export default function FrameViewer({ slug, title, tagline, mode = 'drag', autoR
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [autoRotate, autoRotateEnabled, ready, allFramesLoaded, inView, exploded, humanScale, mode, count, draw]);
+  }, [autoRotateEnabled, ready, allFramesLoaded, inView, exploded, humanScale, mode, count, draw, syncedAngle]);
 
   useEffect(() => {
     setIntroFinished(!SLUGS_WITH_INTRO.includes(slug));
@@ -586,7 +587,12 @@ export default function FrameViewer({ slug, title, tagline, mode = 'drag', autoR
     setManifest(null); setMissing(false); setReady(false); setAllFramesLoaded(false); setProgress(0); setPosterLoaded(false); setLoadedFrames([]); setExploded(false); setExplodeDirection(0); setShowLabels(false); setHumanScale(false); setActiveHotspot(null); setHoveredHotspot(null); setViewFrame(0); zoomFactor.current = defaultViewerZoom(slug); setZoom(zoomFactor.current); panPosition.current = { x: 0, y: 0 }; setPanOffset({ x: 0, y: 0 }); lastDrawnImage.current = null;
     position.current = 0; images.current = [];
     const poster = new Image();
-    poster.onload = () => { if (!cancelled) { images.current[0] = poster; setPosterLoaded(true); drawRef.current(); } };
+    poster.onload = () => {
+      if (cancelled) return;
+      lastDrawnImage.current ??= poster;
+      setPosterLoaded(true);
+      drawRef.current();
+    };
     poster.src = `/objects/${slug}/poster.webp`;
     fetch(`/objects/${slug}/manifest.json`).then(r => {
       if (!r.ok) throw new Error();
@@ -663,17 +669,22 @@ export default function FrameViewer({ slug, title, tagline, mode = 'drag', autoR
       const initial = [...new Set([0, frameIndex(position.current, total)])];
       await Promise.all(initial.map(load));
       if (cancelled) return;
+      setReady(arr.some(Boolean));
       setProgress(Math.round(initial.length * 100 / total)); draw();
       const coarse = Array.from({ length: total }, (_, i) => i).filter(i => i % 8 === 0 && i !== 0 && !arr[i]);
-      await Promise.all(coarse.map(load));
+      for (let start = 0; start < coarse.length && !cancelled; start += 6) {
+        await Promise.all(coarse.slice(start, start + 6).map(load));
+      }
       if (cancelled) return;
-      setReady(true); setProgress(Math.round((initial.length + coarse.length) * 100 / total)); draw();
+      setReady(arr.some(Boolean)); setProgress(Math.round((initial.length + coarse.length) * 100 / total)); draw();
       for (let start = 1; start < total; start += 12) {
         await Promise.all(Array.from({ length: Math.min(12, total - start) }, (_, n) => start + n).filter(i => !arr[i]).map(load));
         if (cancelled) return;
         setProgress(Math.min(100, Math.round(Math.min(total, start + 12) * 100 / total))); draw();
       }
       if (cancelled) return;
+      setReady(arr.some(Boolean));
+      if (!arr.some(Boolean)) setMissing(true);
       setProgress(100); setAllFramesLoaded(true);
     })();
     return () => { cancelled = true; requestFrame.current = () => {}; };
@@ -756,12 +767,33 @@ export default function FrameViewer({ slug, title, tagline, mode = 'drag', autoR
       return;
     }
     if (humanScale) { drag.current = { x, y }; return; }
-    const next = position.current + dx / 7;
-    position.current = exploded ? Math.max(explodeStart, Math.min(count - 1, next)) : (next + count) % count;
+    const next = position.current + dx * count / Math.max(520, (canvas.current?.clientWidth ?? 640) * 1.7);
+    position.current = exploded ? Math.max(explodeStart, Math.min(count - 1, next)) : ((next % count) + count) % count;
     drag.current = { x, y };
-    setViewFrame(frameIndex(position.current, count)); requestFrame.current(frameIndex(position.current, count)); draw();
+    showRotation();
   };
-  const end = () => { drag.current = null; };
+  const showRotation = () => {
+    const frame = frameIndex(position.current, count);
+    setViewFrame(frame);
+    requestFrame.current(frame);
+    draw();
+    if (!exploded && !humanScale) onRotate?.(position.current / count);
+  };
+
+  useEffect(() => {
+    if (syncedAngle === undefined || !ready || exploded || humanScale || pointers.current.size) return;
+    if (Math.abs(position.current / count - syncedAngle) < .00001) return;
+    position.current = syncedAngle * count;
+    const frame = frameIndex(position.current, count);
+    setViewFrame(frame);
+    requestFrame.current(frame);
+    draw();
+  }, [syncedAngle, count, ready, exploded, humanScale, draw]);
+
+  const endPointer = (id: number) => {
+    pointers.current.delete(id);
+    drag.current = pointers.current.values().next().value ?? null;
+  };
   const current = viewFrame;
   const hotspots: Hotspot[] = humanScale
     ? (manifest?.humanScale?.hotspots ?? []).map(point => ({ id: point.id, name: point.name, group: point.category, x: point.point[0], y: point.point[1], color: '#f0444e', details: point.details, source: point.source }))
@@ -854,7 +886,7 @@ export default function FrameViewer({ slug, title, tagline, mode = 'drag', autoR
   const adjustZoom = (amount: number) => {
     tourDetailZoom.current = false;
     tourTargetRef.current = null;
-    const next = Math.max(1, Math.min(maxZoom, Math.round((zoomFactor.current + amount) * 100) / 100));
+    const next = Math.max(1, Math.min(maxZoom, zoomFactor.current + amount));
     if (next === zoomFactor.current) return;
     zoomFactor.current = next;
     setZoom(next);
@@ -887,7 +919,7 @@ export default function FrameViewer({ slug, title, tagline, mode = 'drag', autoR
         <button type="button" onClick={toggleViewerFullscreen}>✕ <span>Exit</span></button>
       </div>
     </div>
-    {SLUGS_WITH_INTRO.includes(slug) && !introFinished && (
+    {showIntro && SLUGS_WITH_INTRO.includes(slug) && !introFinished && (
       <CinematicIntro
         slug={slug}
         title={defaultIntroTitle(slug, title, manifest?.name)}
@@ -901,7 +933,52 @@ export default function FrameViewer({ slug, title, tagline, mode = 'drag', autoR
         onFinished={() => setIntroFinished(true)}
       />
     )}
-    <canvas ref={canvas} className={`viewer-canvas ${zoom > defaultViewerZoom(slug) || isViewerFullscreen ? 'viewer-canvas-zoomed' : ''}`} role="img" aria-label={`Interactive 3D view of ${slug}`} onPointerDown={e => { if (mode === 'drag') { endGuidedTour(); stopAutoRotate(); setExplodeDirection(0); e.currentTarget.setPointerCapture(e.pointerId); drag.current = { x: e.clientX, y: e.clientY }; } }} onPointerMove={e => move(e.clientX, e.clientY)} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} onKeyDown={e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); endGuidedTour(); stopAutoRotate(); setExplodeDirection(0); const next = position.current + (e.key === 'ArrowLeft' ? -1 : 1); position.current = exploded ? Math.max(explodeStart, Math.min(count - 1, next)) : (next + count) % count; setViewFrame(frameIndex(position.current, count)); requestFrame.current(frameIndex(position.current, count)); draw(); } }} tabIndex={0} />
+    <canvas
+      ref={canvas}
+      data-frame={viewFrame}
+      className={`viewer-canvas ${zoom > defaultViewerZoom(slug) || isViewerFullscreen ? 'viewer-canvas-zoomed' : ''}`}
+      role="img"
+      aria-label={`Interactive 3D view of ${slug}. Use left and right arrow keys to rotate.`}
+      tabIndex={0}
+      onPointerDown={event => {
+        if (mode !== 'drag' || (event.pointerType === 'mouse' && event.button !== 0)) return;
+        endGuidedTour();
+        stopAutoRotate();
+        setExplodeDirection(0);
+        event.currentTarget.setPointerCapture(event.pointerId);
+        const point = { x: event.clientX, y: event.clientY };
+        pointers.current.set(event.pointerId, point);
+        drag.current = point;
+      }}
+      onPointerMove={event => {
+        const previous = pointers.current.get(event.pointerId);
+        if (!previous) return;
+        const point = { x: event.clientX, y: event.clientY };
+        pointers.current.set(event.pointerId, point);
+        if (pointers.current.size === 1) {
+          move(point.x, point.y);
+        } else if (pointers.current.size === 2) {
+          const other = [...pointers.current.entries()].find(([id]) => id !== event.pointerId)?.[1];
+          if (!other) return;
+          const before = Math.hypot(previous.x - other.x, previous.y - other.y);
+          const after = Math.hypot(point.x - other.x, point.y - other.y);
+          if (before > 4) adjustZoom(zoomFactor.current * (after / before - 1));
+        }
+      }}
+      onPointerUp={event => endPointer(event.pointerId)}
+      onPointerCancel={event => endPointer(event.pointerId)}
+      onLostPointerCapture={event => endPointer(event.pointerId)}
+      onKeyDown={event => {
+        if ((event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') || humanScale) return;
+        event.preventDefault();
+        endGuidedTour();
+        stopAutoRotate();
+        setExplodeDirection(0);
+        const next = position.current + (event.key === 'ArrowLeft' ? -1 : 1);
+        position.current = exploded ? Math.max(explodeStart, Math.min(count - 1, next)) : ((next % count) + count) % count;
+        showRotation();
+      }}
+    />
     {missing && <div className="viewer-empty"><span>✦</span><b>3D coming soon</b><small>Frame pack not added yet</small></div>}
     {!missing && <>
       <div className="viewer-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.7 9A7 7 0 0 1 18 6.5L20 8M4 16l2 1.5A7 7 0 0 0 18.3 15"/></svg><span>{humanScale ? "HUMAN SCALE · 5'10\" (1.78 M)" : exploded ? 'DRAG THROUGH EXPLODED VIEW' : 'ROTATE TO EXPLORE'}</span><small>{humanScale ? 'SCALE REFERENCE' : exploded ? count - explodeStart : count} {humanScale ? '' : 'VIEWS'}</small></div>
@@ -1014,6 +1091,7 @@ export default function FrameViewer({ slug, title, tagline, mode = 'drag', autoR
           }
         }
       }}>{showLabels ? 'Hide labels' : 'Labels'}</button>}
+      {mode === 'drag' && syncedAngle === undefined && <button type="button" className="viewer-action viewer-spin" aria-pressed={autoRotateEnabled} disabled={!ready || exploded || humanScale} onClick={() => { endGuidedTour(); setAutoRotateEnabled(value => !value); }}>{autoRotateEnabled ? 'Pause spin' : 'Auto spin'}</button>}
       <div className="viewer-zoom-group" role="group" aria-label="Zoom controls">
         <button type="button" aria-label="Zoom out" title="Zoom out" disabled={zoom <= 1} onClick={() => adjustZoom(-0.25)}>−</button>
         <span aria-live="polite">{Math.round(zoom * 100)}%</span>

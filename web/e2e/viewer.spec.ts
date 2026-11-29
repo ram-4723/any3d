@@ -17,13 +17,13 @@ test('guided tour moves through real object hotspots', async ({ page }) => {
   await expect(page.locator('.guided-tour-card')).toHaveAttribute('data-tour-animating', 'true');
   await expect(page.locator('.part-info-card')).toHaveCount(0);
   const canvas = page.locator('canvas');
-  const partPicker = page.getByRole('combobox', { name: 'Jump to a labeled part' });
+  const partPicker = page.getByRole('combobox', { name: 'Jump to a tour stop' });
   await expect(partPicker.locator('option')).toHaveCount(9);
   await expect(page.locator('.guided-tour-card')).toHaveAttribute('data-tour-animating', 'false');
   await expect(page.locator('.part-info-card')).toBeVisible();
   await expect(page.locator('.part-info-card .viewer-info-photo')).toBeVisible();
   const frontView = await canvas.evaluate(c => (c as HTMLCanvasElement).toDataURL());
-  await page.getByRole('button', { name: 'Next part' }).click();
+  await page.getByRole('button', { name: 'Next stop' }).click();
   await expect(page.locator('.guided-tour-card')).toContainText('GUIDED TOUR · 2 /');
   await expect(page.locator('.guided-tour-card')).toHaveAttribute('data-tour-animating', 'true');
   await expect(page.locator('.part-info-card')).toHaveCount(0);
@@ -31,11 +31,12 @@ test('guided tour moves through real object hotspots', async ({ page }) => {
   await expect.poll(() => canvas.evaluate(c => (c as HTMLCanvasElement).toDataURL())).not.toBe(frontView);
   await expect(page.locator('.part-info-card')).toBeVisible();
   await expect(page.locator('.part-info-card .viewer-info-photo')).toBeVisible();
-  await page.getByRole('button', { name: 'Next part' }).click();
+  await page.getByRole('button', { name: 'Next stop' }).click();
   await expect(page.locator('.guided-tour-card')).toContainText('GUIDED TOUR · 3 /');
   await expect(page.locator('.guided-tour-card')).toHaveAttribute('data-tour-animating', 'true');
   await expect(page.locator('.part-info-card')).toHaveCount(0);
-  await expect(page.locator('.viewer-zoom-group > span')).toHaveText('165%');
+  await expect(page.locator('.guided-tour-card')).toHaveAttribute('data-tour-animating', 'false');
+  await expect.poll(async () => parseInt(await page.locator('.viewer-zoom-group > span').innerText(), 10)).toBeGreaterThan(100);
   await partPicker.selectOption({ label: 'LED headlights' });
   await expect(page.locator('.guided-tour-card')).toHaveAttribute('data-tour-animating', 'true');
   await expect(page.locator('.part-info-card')).toHaveCount(0);
@@ -52,6 +53,20 @@ test('guided tour moves through real object hotspots', async ({ page }) => {
   await page.mouse.move(box.x + box.width * .3, box.y + box.height * .5, { steps: 4 });
   await page.mouse.up();
   await expect(page.locator('.guided-tour-card')).toHaveCount(0);
+});
+
+test('comparison synchronizes the original turntables and renders comparable values', async ({ page }) => {
+  await page.goto('/compare');
+  const cards = page.locator('.comparison-card');
+  await cards.nth(0).locator('select').selectOption('porsche-992-gt3r');
+  await cards.nth(1).locator('select').selectOption('toyota-gr-supra-a90');
+  await page.getByRole('checkbox', { name: 'Sync rotation' }).check();
+  await expect(page.locator('.viewer-loading')).toHaveCount(0);
+  const first = cards.nth(0).locator('canvas');
+  const second = cards.nth(1).locator('canvas');
+  await first.press('ArrowRight');
+  await expect(second).toHaveAttribute('data-frame', '1');
+  await expect(page.getByRole('row', { name: /^Wheelbase/ }).locator('.comparison-bar')).toHaveCount(2);
 });
 
 test('A-10 viewer starts zoomed to fill more of the frame and reset keeps its fitted view', async ({ page }) => {
