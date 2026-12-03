@@ -181,7 +181,7 @@ const featuredSlugs = ['toyota-gr-supra-a90', 'space-shuttle', 'guna-caves', 'ja
     <RevealSection id="universes" className="section-wrap studio-categories">
       <div className="section-heading"><h2>Pick your universe</h2><span className="section-note">Follow what fascinates you.</span></div>
       <div className="studio-category-grid">
-        {categories.map(([slug, name, poster]) => <Link href={`/objects?category=${slug}`} className="studio-category" key={slug}>
+        {categories.map(([slug, name, poster]) => <Link href={`/objects?category=${slug}`} className="studio-category" key={`${slug}-${name}`}>
           <img src={`/objects/${poster}/poster.webp`} width="1600" height="900" loading="lazy" decoding="async" alt="" /><strong>{name}</strong>
         </Link>)}
       </div>
@@ -197,12 +197,12 @@ const featuredSlugs = ['toyota-gr-supra-a90', 'space-shuttle', 'guna-caves', 'ja
         <Link href={`/objects/${object.slug}`}>Explore this object</Link>
       </article>)}</div>
     </RevealSection>
+    <RevealSection className="section-wrap feature-points" id="about">
+      {featurePoints.map(point => <article key={point.title}><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={point.path} /></svg><h3>{point.title}</h3><p>{point.detail}</p></article>)}
+    </RevealSection>
     <RevealSection className="section-wrap studio-collection">
       <div className="section-heading"><h2>The full collection</h2><span className="listing-total">{liveObjects.length} objects to explore</span></div>
       <div className="object-grid">{liveObjects.map(item => <ObjectCard item={item} key={item.slug} />)}</div>
-    </RevealSection>
-    <RevealSection className="section-wrap feature-points" id="about">
-      {featurePoints.map(point => <article key={point.title}><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={point.path} /></svg><h3>{point.title}</h3><p>{point.detail}</p></article>)}
     </RevealSection>
   </main>;
 }
@@ -212,7 +212,7 @@ export function Footer() {
     <div className="footer-inner">
       <div className="footer-brand"><Link href="/" className="brand"><img className="brand-mark" src="/any3d-mark.svg" width="38" height="38" alt="" /><span>3D Anything<span className="brand-dot">.</span></span></Link><p>A little curiosity.<br />A whole new perspective.</p></div>
       <nav aria-label="Explore footer links"><h2>Explore</h2><Link href="/objects">All objects</Link><Link href="/compare">Compare objects</Link></nav>
-      <nav aria-label="Category footer links"><h2>Categories</h2>{categories.map(([slug, name]) => <Link href={`/objects?category=${slug}`} key={slug}>{name}</Link>)}</nav>
+      <nav aria-label="Category footer links"><h2>Categories</h2>{categories.map(([slug, name]) => <Link href={`/objects?category=${slug}`} key={`${slug}-${name}`}>{name}</Link>)}</nav>
       <nav aria-label="About footer links"><h2>About</h2><Link href="/#about">The experience</Link><Link href="/#discover">Discover the details</Link></nav>
     </div>
     <div className="footer-bottom"><span>3D Anything</span><span>Made for the curious.</span></div>
