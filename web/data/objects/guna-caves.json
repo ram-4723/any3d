@@ -1,0 +1,125 @@
+{
+  "slug": "guna-caves",
+  "name": {
+    "en": "Guna Caves",
+    "hi": "Guna Caves"
+  },
+  "category": "nature",
+  "tagline": {
+    "en": "Kodaikanal's Devil's Kitchen, where a cave rescue became a story of friendship.",
+    "hi": "Kodaikanal's Devil's Kitchen, where a cave rescue became a story of friendship."
+  },
+  "summary": {
+    "en": "Guna Caves, first called Devil's Kitchen, are a set of cave passages and narrow crevices that lead down to deep pits, near Pillar Rocks on the Moir Point road outside Kodaikanal. Tamil Nadu Tourism says B. S. Ward recorded them in 1821. They took the name Guna after Kamal Haasan's 1991 Tamil film Gunaa was shot here. In 2006 Siju David climbed down and pulled his friend Subhash Chandran out alive, the only known survival after a fall into the caves. That rescue became the 2024 Malayalam film Manjummel Boys. Today you can walk through the pine forest and look in from fenced viewpoints, but the cave mouth is barred with iron grilles.",
+    "hi": "Guna Caves, first called Devil's Kitchen, are a set of cave passages and narrow crevices that lead down to deep pits, near Pillar Rocks on the Moir Point road outside Kodaikanal. Tamil Nadu Tourism says B. S. Ward recorded them in 1821. They took the name Guna after Kamal Haasan's 1991 Tamil film Gunaa was shot here. In 2006 Siju David climbed down and pulled his friend Subhash Chandran out alive, the only known survival after a fall into the caves. That rescue became the 2024 Malayalam film Manjummel Boys. Today you can walk through the pine forest and look in from fenced viewpoints, but the cave mouth is barred with iron grilles."
+  },
+  "specs": [
+    {
+      "label": {
+        "en": "Location",
+        "hi": "Location"
+      },
+      "value": "Moir Point road, near Pillar Rocks, Kodaikanal, Dindigul district, Tamil Nadu",
+      "unit": ""
+    },
+    {
+      "label": {
+        "en": "Coordinates",
+        "hi": "Coordinates"
+      },
+      "value": "10.2105° N, 77.4614° E",
+      "unit": ""
+    },
+    {
+      "label": {
+        "en": "Elevation",
+        "hi": "Elevation"
+      },
+      "value": "about 2,200–2,230 m (sources differ)",
+      "unit": ""
+    },
+    {
+      "label": {
+        "en": "First recorded",
+        "hi": "First recorded"
+      },
+      "value": "1821, by B. S. Ward",
+      "unit": ""
+    },
+    {
+      "label": {
+        "en": "Former name",
+        "hi": "Former name"
+      },
+      "value": "Devil's Kitchen",
+      "unit": ""
+    },
+    {
+      "label": {
+        "en": "Depth",
+        "hi": "Depth"
+      },
+      "value": "never surveyed; the 2006 rescue hole is described as about 100 ft (30 m) deep",
+      "unit": ""
+    },
+    {
+      "label": {
+        "en": "Deaths recorded",
+        "hi": "Deaths recorded"
+      },
+      "value": "at least 16 (police records, 2016)",
+      "unit": ""
+    },
+    {
+      "label": {
+        "en": "Access",
+        "hi": "Access"
+      },
+      "value": "cave entry prohibited; view from fenced points (forest department area)",
+      "unit": ""
+    },
+    {
+      "label": {
+        "en": "Visiting hours",
+        "hi": "Visiting hours"
+      },
+      "value": "about 9 AM–5 PM (seasonal changes; check locally)",
+      "unit": ""
+    }
+  ],
+  "funFacts": [
+    {
+      "text": {
+        "en": "The caves were first recorded by B. S. Ward in 1821 and were known as Devil's Kitchen.",
+        "hi": "The caves were first recorded by B. S. Ward in 1821 and were known as Devil's Kitchen."
+      },
+      "sourceUrl": "https://www.tamilnadutourism.tn.gov.in/destinations/devils-kitchen"
+    },
+    {
+      "text": {
+        "en": "In 2006, Siju David climbed into a deep crevice and rescued his friend Subhash Chandran, the only known survival after a fall into the caves.",
+        "hi": "In 2006, Siju David climbed into a deep crevice and rescued his friend Subhash Chandran, the only known survival after a fall into the caves."
+      },
+      "sourceUrl": "https://www.thehindu.com/news/national/tamil-nadu/real-manjummel-boys-hero-in-2006-i-could-not-think-of-going-back-without-my-childhood-friend/article67917961.ece"
+    },
+    {
+      "text": {
+        "en": "The 2024 film Manjummel Boys retold the 2006 rescue. The cave layout and depths remain unsurveyed.",
+        "hi": "The 2024 film Manjummel Boys retold the 2006 rescue. The cave layout and depths remain unsurveyed."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Guna_Caves"
+    }
+  ],
+  "celebrityLinks": [],
+  "rarity": "Devil's Kitchen",
+  "hasFramePack": true,
+  "tags": [
+    "Guna Caves",
+    "Devil's Kitchen",
+    "Kodaikanal",
+    "Tamil Nadu",
+    "cave",
+    "Manjummel Boys",
+    "rescue"
+  ]
+}

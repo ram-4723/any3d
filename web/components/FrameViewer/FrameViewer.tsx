@@ -157,7 +157,7 @@ export default function FrameViewer({ slug, title, tagline, mode = 'drag', autoR
   const count = humanScale ? 1 : exploded ? manifest?.explode?.count ?? 0 : manifest?.rotate.count ?? 1;
   const maxZoom = slug === 'porsche-992-gt3r' && humanScale ? 6 : 3;
   const explodeStart = Math.max(0, Math.min(count - 1, (manifest?.explode?.startFrame ?? 1) - 1));
-  const hasExplodeLabels = ['toyota-gr-supra-a90', 'bmw-s1000rr', 'sa342m-gazelle'].includes(slug) && Boolean(manifest?.explode?.hotspots?.length);
+  const hasExplodeLabels = ['toyota-gr-supra-a90', 'bmw-s1000rr', 'sa342m-gazelle', 'guna-caves'].includes(slug) && Boolean(manifest?.explode?.hotspots?.length);
   const hasRotateHotspotLabels = Boolean(manifest?.rotate.hotspots?.length);
   const frameProgress = computeFrameProgressFromIndices(loadedFrames, manifest?.rotate?.count ?? 144, { posterLoaded, stride: 8, oneBased: false });
 
@@ -602,7 +602,7 @@ export default function FrameViewer({ slug, title, tagline, mode = 'drag', autoR
   }, [slug, inView]);
 
   useEffect(() => {
-    if (slug !== 'bmw-s1000rr' && slug !== 'sa342m-gazelle') {
+    if (slug !== 'bmw-s1000rr' && slug !== 'sa342m-gazelle' && slug !== 'guna-caves') {
       setPartDetails([]);
       return;
     }
@@ -1069,7 +1069,7 @@ export default function FrameViewer({ slug, title, tagline, mode = 'drag', autoR
         </aside>;
       })()}
       {(manifest?.credit || (slug === 'valley-of-flowers' && manifest?.credits) || slug === 'audi-f1-r26' || slug === 'a10c' || slug === 'ford-f150-raptor' || slug === 'toyota-gr-supra-a90' || slug === 'mexico-city-metropolitan-cathedral') && <a className="viewer-credit" href={slug === 'valley-of-flowers' || slug === 'excavator' || slug === 'porsche-992-gt3r' || slug === 'audi-f1-r26' || slug === 'a10c' || slug === 'ford-f150-raptor' || slug === 'toyota-gr-supra-a90' || slug === 'mexico-city-metropolitan-cathedral' || slug === 'janaki-mandir' || slug === 'james-webb-space-telescope' ? `/objects/${slug}/CREDITS.md` : slug === 'sa342m-gazelle' ? 'https://sketchfab.com/3d-models/sa342m-gazelle-2eb65cec2060459085ea4f06db44d668' : 'https://sketchfab.com/3d-models/bmw-s1000-rr-1873aed292d6465694119bd81860a0c2'} target="_blank" rel="noreferrer">{manifest?.credit ?? manifest?.credits ?? 'MODEL CREDITS'}</a>}
-      {(!ready || (exploded && explodeDirection !== 0 && !allFramesLoaded)) && <div className="viewer-loading"><span>{exploded && explodeDirection !== 0 ? 'PREPARING EXPLODED VIEW' : 'LOADING OBJECT'}</span><i><b style={{ width: `${progress}%` }} /></i></div>}
+      {(!ready || (exploded && explodeDirection !== 0 && !allFramesLoaded)) && <div className="viewer-loading"><span>{exploded && explodeDirection !== 0 ? (slug === 'guna-caves' ? 'PREPARING CUTAWAY' : 'PREPARING EXPLODED VIEW') : 'LOADING OBJECT'}</span><i><b style={{ width: `${progress}%` }} /></i></div>}
     </>}
     <div className={`viewer-controls ${slug === 'janaki-mandir' ? 'viewer-controls-photos' : ''}`}>
       {SLUGS_WITH_SOUND.includes(slug) && <SoundToggle />}
