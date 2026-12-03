@@ -11,7 +11,7 @@ const copy = {
   browse: 'Browse all objects', trending: 'The world is yours to spin', featured: 'Featured object',
   categories: 'Pick your universe', cars: 'Cars & bikes', machines: 'Machines', landmarks: 'Landmarks',
   nature: 'Nature', aircraft: 'Aircraft', spacecraft: 'Spacecraft', facts: 'Fun facts', specs: 'Specs',
-  connections: 'Celebrity connections', overview: 'Overview', all: 'All objects', source: 'source',
+  connections: 'Celebrity connections', overview: 'Overview', all: 'All objects', source: 'source', sample: 'Sample data',
   search: 'Search objects, facts, tags…',
 };
 
