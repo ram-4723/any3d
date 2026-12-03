@@ -1,0 +1,525 @@
+/* Light editorial surfaces around the existing frame viewers. */
+.detail-page,
+.comparison {
+  color: #141414;
+  padding-top: clamp(28px, 4vw, 64px);
+  padding-bottom: clamp(40px, 5vw, 72px);
+}
+
+.detail-page .detail-heading {
+  margin-bottom: 28px;
+}
+
+.detail-page .detail-heading h1 {
+  font-family: 'Manrope', 'DM Sans', sans-serif;
+  font-size: clamp(2rem, 3.5vw, 3.75rem);
+  font-weight: 750;
+  line-height: 1.12;
+  letter-spacing: -.055em;
+  overflow-wrap: anywhere;
+}
+
+.detail-page .detail-heading p {
+  margin-top: 12px;
+  color: #555;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.detail-page .detail-layout {
+  gap: 24px;
+}
+
+.detail-page .detail-panel,
+.detail-page .asset-credits {
+  background: #faf9f5;
+  border: 1px solid #e2ded4;
+  border-radius: 14px;
+  box-shadow: none;
+  color: #141414;
+}
+
+.detail-page .detail-panel {
+  padding-inline: 22px;
+}
+
+.detail-page .tab-list {
+  background: #faf9f5;
+  border-color: #e2ded4;
+  gap: 22px;
+  scrollbar-width: thin;
+}
+
+.detail-page .tab-list button {
+  min-height: 48px;
+  color: #555;
+  font-size: .875rem;
+  font-weight: 500;
+}
+
+.detail-page .tab-list button.selected {
+  color: #4f622e;
+  border-bottom-color: #7a8f4e;
+  font-weight: 700;
+}
+
+.detail-page .tab-content h2,
+.detail-page .panel-intro h2,
+.detail-page .asset-credits h2,
+.detail-page .insight-heading h3 {
+  color: #141414;
+  font-family: 'Manrope', 'DM Sans', sans-serif;
+  letter-spacing: -.035em;
+}
+
+.detail-page .tab-content > p,
+.detail-page .panel-intro > p,
+.detail-page .facts-list article p,
+.detail-page .asset-credits p,
+.detail-page .overview-quote,
+.detail-page .empty-story {
+  color: #444;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.detail-page .overview-quote,
+.detail-page .facts-list article,
+.detail-page .insight-chart-heading,
+.detail-page .insight-source-links {
+  border-color: #e2ded4;
+}
+
+.detail-page .overview-quote > span,
+.detail-page .spec-tile > span > i {
+  display: none;
+}
+
+.detail-page .overview-metrics > div,
+.detail-page .spec-tile,
+.detail-page .insight-highlights article,
+.detail-page .insight-chart,
+.detail-page .insight-timeline,
+.detail-page .insight-pair,
+.detail-page .engine-metric {
+  background: #f4f2ec;
+  border: 1px solid #e2ded4;
+  box-shadow: none;
+  border-radius: 12px;
+  color: #141414;
+}
+
+.detail-page .spec-tile:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.detail-page .spec-tile > b,
+.detail-page .overview-metrics b {
+  color: #141414;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.detail-page .spec-tile > span,
+.detail-page .spec-tile small,
+.detail-page .overview-metrics span,
+.detail-page .overview-metrics small,
+.detail-page .facts-list article > span,
+.detail-page .eyebrow,
+.detail-page .viewer-disclaimer,
+.detail-page .explore-hint,
+.detail-page .sample-pill {
+  color: #555;
+  font-size: .8125rem;
+  line-height: 1.55;
+}
+
+.detail-page .facts-list article > a,
+.detail-page .asset-credits a,
+.detail-page .viewer-disclaimer a,
+.detail-page .insight-source-links > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #4f622e;
+  font-size: .8125rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.detail-page .detail-insights :is(span, small, p, a),
+.detail-page .detail-insights :is(.insight-row-label > b, .timeline-years > b, .blueprint-unit > b, .runway-metric > b, .timeline-pair-row > b, .insight-pair-bars b, .insight-area > div > b) {
+  color: #555;
+  font-size: .8125rem;
+  line-height: 1.5;
+}
+
+.detail-page .detail-insights :is(.insight-highlights article > b, .insight-chart-heading > b, .insight-pair-heading h4) {
+  color: #141414;
+}
+
+.detail-page .detail-insights :is(.insight-orbits, .insight-peaks, .blueprint-unit, .insight-area, .runway-metric > div, .timeline-pair-row > div) {
+  background: #eeece4;
+  box-shadow: none;
+}
+
+.detail-page .detail-insights :is(.insight-track > i, .timeline-track > i, .blueprint-unit > i, .runway-metric > div > i, .insight-pair-bars em, .timeline-pair-row > div > i, .insight-area > div > i, .orbit-entry > i) {
+  background: #7a8f4e;
+  border-color: #64773f;
+  box-shadow: none;
+}
+
+.detail-page .detail-insights :is(.runway-metric > div > i + i, .insight-pair-bars em.peer-bar, .timeline-pair-row > div > i + i, .orbit-entry:nth-child(2) > i, .insight-area > div:nth-child(2) > i) {
+  background: #a3a69a;
+  border-color: #72776c;
+}
+
+.detail-page .detail-insights :is(.insight-track, .timeline-track, .insight-pair-count) {
+  background: #e2ded4;
+}
+
+.detail-page .detail-insights .insight-pair-names b::before {
+  background: #7a8f4e;
+}
+
+.detail-page .detail-insights .insight-pair-names b:last-child::before {
+  background: #72776c;
+}
+
+.comparison .listing-heading {
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.comparison .comparison-sync {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  min-height: 44px;
+  color: #444;
+  font-size: .875rem;
+}
+
+.comparison .comparison-sync input {
+  width: 20px;
+  height: 20px;
+  accent-color: #4f622e;
+}
+
+.comparison .compare-viewers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.comparison .comparison-card {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #e2ded4;
+  border-radius: 16px;
+  background: #faf9f5;
+  box-shadow: none;
+}
+
+.comparison .comparison-card > label {
+  display: grid;
+  gap: 8px;
+  margin: 12px 12px 18px;
+  color: #555;
+  font-size: .8125rem;
+}
+
+.comparison .comparison-card select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid #d2cec4;
+  border-radius: 8px;
+  background: #faf9f5;
+  color: #141414;
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.comparison .comparison-stage {
+  height: clamp(340px, 32vw, 510px);
+  animation: none;
+}
+
+.comparison .comparison-stage .viewer:not(.viewer-fullscreen-active):not(.viewer-fullscreen-fallback) {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.comparison .comparison-stage .viewer:not(.viewer-fullscreen-active):not(.viewer-fullscreen-fallback) .viewer-canvas {
+  flex: 1 1 auto;
+  height: 0;
+  min-height: 0;
+}
+
+.comparison .compare-table {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  white-space: normal;
+  background: #faf9f5;
+  color: #141414;
+  border: 1px solid #e2ded4;
+}
+
+.comparison .compare-table :is(th, td) {
+  padding: 18px;
+  border-color: #e2ded4;
+  font-size: .9375rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+
+.comparison .compare-table thead th {
+  background: #eeece4;
+  color: #141414;
+  font-weight: 600;
+}
+
+.comparison .compare-table tbody th {
+  color: #555;
+}
+
+.comparison .compare-table td.bigger {
+  color: #4f622e;
+  background: #edf0e5;
+}
+
+.comparison .comparison-bar {
+  display: block;
+  height: 4px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #e2ded4;
+}
+
+.comparison .comparison-bar > span {
+  display: block;
+  height: 100%;
+  background: #a3a69a;
+}
+
+.comparison .bigger .comparison-bar > span {
+  background: #7a8f4e;
+}
+
+.comparison .compare-note {
+  color: #555;
+  font-size: .8125rem;
+  line-height: 1.6;
+}
+
+/* Frame rendering and hotspot positions retain their existing geometry. */
+:is(.detail-page, .comparison) .viewer {
+  border: 1px solid #e2ded4;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+:is(.detail-page, .comparison) .viewer-controls {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  gap: 7px;
+}
+
+:is(.detail-page, .comparison) .viewer-controls > * {
+  flex-shrink: 0;
+}
+
+:is(.detail-page, .comparison) .viewer-controls button,
+:is(.detail-page, .comparison) .viewer-controls .viewer-icon,
+:is(.detail-page, .comparison) .viewer-controls .viewer-zoom-group button {
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 8px;
+  background: #242822;
+  border-color: #596052;
+  color: #fff;
+  font-size: .8125rem;
+  box-shadow: none;
+  white-space: nowrap;
+}
+
+:is(.detail-page, .comparison) .viewer-controls .viewer-zoom-group {
+  min-height: 44px;
+}
+
+:is(.detail-page, .comparison) .viewer-controls .viewer-zoom-group > span {
+  min-width: 47px;
+  font-size: .8125rem;
+  color: #fff;
+}
+
+:is(.detail-page, .comparison) .viewer-controls button:hover:not(:disabled),
+:is(.detail-page, .comparison) .viewer-controls button[aria-pressed='true'] {
+  background: #4f622e;
+  border-color: #aab990;
+  color: #fff;
+}
+
+.comparison .viewer:not(.viewer-fullscreen-active):not(.viewer-fullscreen-fallback) .viewer-controls {
+  position: relative;
+  inset: auto;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 100%;
+  padding: 10px;
+  background: #171b17;
+  justify-content: flex-start;
+}
+
+:is(.detail-page, .comparison) .viewer :is(.viewer-tag, .viewer-tag > small, .viewer-credit, .viewer-loading, .viewer-photo-attribution a, .viewer-photo-controls span, .guided-tour-kicker, .hotspot-label small) {
+  font-size: .75rem;
+  line-height: 1.4;
+  color: #f3f3ed;
+}
+
+:is(.detail-page, .comparison) .viewer :is(.part-info-card > p, .viewer-place-card > p) {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+:is(.detail-page, .comparison) .viewer :is(.part-info-card > small, .viewer-place-card > small, .guided-tour-select-label) {
+  font-size: .8125rem;
+  color: #d9ddce;
+}
+
+:is(.detail-page, .comparison) .viewer :is(.part-info-card, .viewer-place-card, .guided-tour-card, .viewer-fullscreen-header) {
+  background: #171b17;
+  box-shadow: none;
+}
+
+:is(.detail-page, .comparison) .viewer:is(.viewer-fullscreen-active, .viewer-fullscreen-fallback) {
+  background: #171b17;
+  border: 0;
+  border-radius: 0;
+}
+
+:is(.detail-page, .comparison) .viewer:is(.viewer-fullscreen-active, .viewer-fullscreen-fallback) :is(.part-info-card, .viewer-place-card, .guided-tour-card, .viewer-fullscreen-header) {
+  background: #171b17;
+  box-shadow: none;
+}
+
+:is(.detail-page, .comparison) .viewer:is(.viewer-fullscreen-active, .viewer-fullscreen-fallback) .guided-tour-card > div > button:nth-of-type(2),
+.detail-page .detail-viewer > .viewer:not(.viewer-fullscreen-active):not(.viewer-fullscreen-fallback).viewer-split-active .guided-tour-card > div > button:nth-of-type(2) {
+  background: #4f622e;
+  border-color: #aab990;
+  color: #fff;
+  box-shadow: none;
+}
+
+:is(.detail-page, .comparison) .viewer:is(.viewer-fullscreen-active, .viewer-fullscreen-fallback) :is(.guided-tour-kicker, .viewer-fullscreen-title, .guided-tour-select-label),
+.detail-page .detail-viewer > .viewer:not(.viewer-fullscreen-active):not(.viewer-fullscreen-fallback).viewer-split-active .guided-tour-card .guided-tour-select-label {
+  color: #d9ddce;
+  font-size: .8125rem;
+}
+
+:is(.detail-page, .comparison) .viewer:is(.viewer-fullscreen-active, .viewer-fullscreen-fallback) .guided-tour-dots button[aria-current='step'] {
+  background: #aab990;
+  box-shadow: none;
+}
+
+@media (min-width: 741px) {
+  .detail-page .detail-viewer > .viewer:not(.viewer-fullscreen-active):not(.viewer-fullscreen-fallback):not(.viewer-split-active) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .detail-page .detail-viewer > .viewer:not(.viewer-fullscreen-active):not(.viewer-fullscreen-fallback):not(.viewer-split-active) .viewer-canvas {
+    flex: 1 1 auto;
+    height: 0;
+    min-height: 0;
+  }
+
+  .detail-page .detail-viewer > .viewer:not(.viewer-fullscreen-active):not(.viewer-fullscreen-fallback):not(.viewer-split-active) .viewer-controls {
+    position: relative;
+    inset: auto;
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 100%;
+    padding: 10px;
+    justify-content: flex-start;
+    background: #171b17;
+  }
+}
+
+@media (max-width: 740px) {
+  .detail-page .detail-heading {
+    margin-bottom: 22px;
+  }
+
+  .detail-page .detail-layout {
+    gap: 20px;
+  }
+
+  .detail-page .detail-panel {
+    padding-inline: 16px;
+  }
+
+  .detail-page .tab-list {
+    gap: 18px;
+  }
+
+  .detail-page .overview-metrics,
+  .detail-page .spec-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .comparison .listing-heading {
+    flex-wrap: wrap;
+  }
+
+  .comparison .compare-viewers {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .comparison .comparison-stage {
+    height: 300px;
+  }
+
+  .comparison .compare-table :is(th, td) {
+    padding: 10px 7px;
+    font-size: .8125rem;
+  }
+
+  .detail-page .detail-viewer > .viewer:not(.viewer-fullscreen-active):not(.viewer-fullscreen-fallback) .viewer-controls {
+    padding: 10px;
+    background: #171b17;
+  }
+
+  .detail-page .detail-viewer > .viewer:not(.viewer-fullscreen-active):not(.viewer-fullscreen-fallback) .viewer-controls button,
+  .detail-page .detail-viewer > .viewer:not(.viewer-fullscreen-active):not(.viewer-fullscreen-fallback) .viewer-controls .viewer-icon,
+  .detail-page .detail-viewer > .viewer:not(.viewer-fullscreen-active):not(.viewer-fullscreen-fallback) .viewer-controls .viewer-zoom-group button {
+    min-height: 44px;
+    min-width: 44px;
+    background: #242822;
+    color: #fff;
+    border-color: #596052;
+    font-size: .8125rem;
+  }
+
+  .detail-page .detail-viewer > .viewer:not(.viewer-fullscreen-active):not(.viewer-fullscreen-fallback) .viewer-controls .viewer-action-active {
+    background: #4f622e;
+    color: #fff;
+    border-color: #aab990;
+  }
+
+  :is(.detail-page, .comparison) .viewer:not(.viewer-fullscreen-active):not(.viewer-fullscreen-fallback) .viewer-tag {
+    display: none;
+  }
+}

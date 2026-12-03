@@ -1,0 +1,85 @@
+{
+  "slug": "space-shuttle",
+  "name": {
+    "en": "Space Shuttle",
+    "hi": "Space Shuttle"
+  },
+  "category": "spacecraft",
+  "tagline": {
+    "en": "NASA’s reusable orbiter, built to fly to space and glide home.",
+    "hi": "NASA’s reusable orbiter, built to fly to space and glide home."
+  },
+  "summary": {
+    "en": "The Space Shuttle was NASA’s reusable crewed spacecraft system. The orbiter launched with two solid rocket boosters and an external tank, carried crews and payloads into low Earth orbit, and returned to Earth as an unpowered glider. This 144-frame turntable view shows the orbiter from every side.",
+    "hi": "The Space Shuttle was NASA’s reusable crewed spacecraft system. The orbiter launched with two solid rocket boosters and an external tank, carried crews and payloads into low Earth orbit, and returned to Earth as an unpowered glider. This 144-frame turntable view shows the orbiter from every side."
+  },
+  "specs": [
+    {
+      "label": {
+        "en": "Length",
+        "hi": "Length"
+      },
+      "value": "122 ft 2 in",
+      "unit": ""
+    },
+    {
+      "label": {
+        "en": "Wingspan",
+        "hi": "Wingspan"
+      },
+      "value": "78 ft 1 in",
+      "unit": ""
+    },
+    {
+      "label": {
+        "en": "Orbiter crew",
+        "hi": "Orbiter crew"
+      },
+      "value": "Up to 8",
+      "unit": "people"
+    },
+    {
+      "label": {
+        "en": "Payload bay",
+        "hi": "Payload bay"
+      },
+      "value": "60 ft × 15 ft",
+      "unit": ""
+    }
+  ],
+  "funFacts": [
+    {
+      "text": {
+        "en": "The orbiter returned from space as an unpowered glider, landing on a runway.",
+        "hi": "The orbiter returned from space as an unpowered glider, landing on a runway."
+      },
+      "sourceUrl": "https://www.nasa.gov/reference/the-space-shuttle/"
+    },
+    {
+      "text": {
+        "en": "The Shuttle’s payload bay was about 60 feet long and 15 feet wide.",
+        "hi": "The Shuttle’s payload bay was about 60 feet long and 15 feet wide."
+      },
+      "sourceUrl": "https://www.nasa.gov/reference/the-space-shuttle/"
+    },
+    {
+      "text": {
+        "en": "NASA’s five Space Shuttles flew 135 missions between 1981 and 2011.",
+        "hi": "NASA’s five Space Shuttles flew 135 missions between 1981 and 2011."
+      },
+      "sourceUrl": "https://www.nasa.gov/mission/space-shuttle/"
+    }
+  ],
+  "celebrityLinks": [],
+  "rarity": "NASA’s reusable crewed spacecraft",
+  "hasFramePack": true,
+  "tags": [
+    "NASA",
+    "orbiter",
+    "spacecraft",
+    "shuttle",
+    "space",
+    "reusable",
+    "payload bay"
+  ]
+}
